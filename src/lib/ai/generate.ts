@@ -3,6 +3,7 @@ import type { Database } from "@/types/database";
 import { buildYachtDataSummary } from "./data-summary";
 import { generateFallbackInsights } from "./fallback-generator";
 import { generateInsightsWithClaude } from "./llm-client";
+import { isApiKeyProblem, notifyAdminsOfApiKeyProblem } from "@/lib/email/ai-key-alert";
 import type { InsightsOutput } from "./types";
 
 /**
@@ -27,6 +28,7 @@ export async function generateAndStoreInsights(
   // Stored with the briefing whenever the rule-based engine stands in, so the
   // cause can be read from the database instead of short-lived runtime logs.
   let fallbackReason: string | null = hasApiKey ? null : "ANTHROPIC_API_KEY is not set";
+  let keyAlertEmailed = false;
   try {
     output = hasApiKey ? await generateInsightsWithClaude(summary) : generateFallbackInsights(summary);
   } catch (err) {
@@ -34,6 +36,10 @@ export async function generateAndStoreInsights(
     // to the deterministic engine so the feature stays usable.
     console.error("Claude insight generation failed, using rule-based fallback:", err);
     fallbackReason = describeFailure(err);
+    // A rejected key will not fix itself: tell the admins (rate-limited).
+    if (isApiKeyProblem(err)) {
+      keyAlertEmailed = await notifyAdminsOfApiKeyProblem({ yachtId, reason: fallbackReason });
+    }
     output = generateFallbackInsights(summary);
   }
 
@@ -56,6 +62,7 @@ export async function generateAndStoreInsights(
         engine: output.engine,
         mainRisk: output.executiveBriefing.mainRisk,
         ...(fallbackReason ? { fallbackReason } : {}),
+        ...(keyAlertEmailed ? { keyAlertEmailed: true } : {}),
       },
     },
     ...output.findings.map((f) => {
