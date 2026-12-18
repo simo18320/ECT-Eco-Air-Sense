@@ -6,6 +6,7 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { syncAircareNow } from "@/lib/actions/aircare-sync";
+import { actionErrorMessage } from "@/lib/app-version/stale";
 
 export function AircareSyncButton({ yachtId }: { yachtId: string }) {
   const [isPending, startTransition] = useTransition();
@@ -28,7 +29,7 @@ export function AircareSyncButton({ yachtId }: { yachtId: string }) {
               setLastResult(`Imported ${summary.recordsImported} of ${summary.recordsFetched} readings.`);
               router.refresh();
             } catch (err) {
-              setError(err instanceof Error ? err.message : "AirCare sync failed.");
+              setError(actionErrorMessage(err, "AirCare sync failed."));
             }
           });
         }}

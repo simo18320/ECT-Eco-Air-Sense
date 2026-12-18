@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { generateReport } from "@/lib/actions/reports";
+import { actionErrorMessage } from "@/lib/app-version/stale";
 
 export function GenerateReportDialog({ yachtId }: { yachtId: string }) {
   const [open, setOpen] = useState(false);
@@ -75,7 +76,7 @@ export function GenerateReportDialog({ yachtId }: { yachtId: string }) {
                   setOpen(false);
                   router.push(`/reports/${reportId}`);
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Failed to generate report.");
+                  setError(actionErrorMessage(err, "Failed to generate report."));
                 }
               });
             }}
