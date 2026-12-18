@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Carlito, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AppVersionWatcher } from "@/components/app-version-watcher";
 import "./globals.css";
 
 const bodyFont = Carlito({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+        <AppVersionWatcher />
       </body>
     </html>
   );

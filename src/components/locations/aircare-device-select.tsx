@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { actionErrorMessage } from "@/lib/app-version/stale";
 
 const NONE = "__none__";
 
@@ -58,7 +59,7 @@ export function AircareDeviceSelect({
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Could not load AirCare sensors.");
+        setError(actionErrorMessage(err, "Could not load AirCare sensors."));
         setManualMode(true);
       })
       .finally(() => !cancelled && setLoading(false));

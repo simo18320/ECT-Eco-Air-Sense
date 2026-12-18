@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { createDeck, uploadGaPlanImage } from "@/lib/actions/ga-plan";
 import { ACTION_INITIAL_STATE } from "@/lib/actions/action-state";
+import { actionErrorMessage } from "@/lib/app-version/stale";
 
 export function AddDeckDialog({ yachtId, nextOrder }: { yachtId: string; nextOrder: number }) {
   const [open, setOpen] = useState(false);
@@ -49,7 +50,7 @@ export function AddDeckDialog({ yachtId, nextOrder }: { yachtId: string; nextOrd
         setOpen(false);
         router.refresh();
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong.");
+        setError(actionErrorMessage(err, "Something went wrong."));
       }
     });
   }

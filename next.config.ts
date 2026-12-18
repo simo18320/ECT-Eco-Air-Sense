@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  env: {
+    // Identifies this build in the browser and on the server, so an open
+    // page can tell when a newer deployment has replaced it (see
+    // AppVersionWatcher). "dev" outside Vercel disables the check.
+    NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_DEPLOYMENT_ID || "dev",
+  },
   images: {
     remotePatterns: [
       {

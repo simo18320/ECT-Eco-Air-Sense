@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { generateAiInsights } from "@/lib/actions/ai-insights";
+import { actionErrorMessage } from "@/lib/app-version/stale";
 
 export function GenerateInsightsButton({ yachtId }: { yachtId: string }) {
   const [isPending, startTransition] = useTransition();
@@ -24,7 +25,7 @@ export function GenerateInsightsButton({ yachtId }: { yachtId: string }) {
               await generateAiInsights(yachtId);
               router.refresh();
             } catch (err) {
-              setError(err instanceof Error ? err.message : "Failed to generate insights.");
+              setError(actionErrorMessage(err, "Failed to generate insights."));
             }
           });
         }}
